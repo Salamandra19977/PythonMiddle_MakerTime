@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>My Habits</h2>
+
+<a href="/create/" class="btn btn-primary mb-3">+ Add Habit</a>
+
+<div class="row">
+    {% for h in habits %}
+    <div class="col-md-4">
+        <div class="card p-3 mb-3 shadow-sm">
+
+            <h5>
+                {{ h.name }}
+                <span class="badge bg-warning text-dark">
+                    🔥 {{ h.streak }}
+                </span>
+            </h5>
+
+            <div>
+                <h3 id="timer-{{ h.id }}">0:00</h3>
+
+                <button class="btn btn-primary"
+                onclick="startTimer({{ h.id }})">
+                Start
+                </button>
+
+                <button class="btn btn-warning"
+                onclick="stopTimer({{ h.id }})">
+                Stop
+                </button>
+
+            </div>
+
+            <p>{{ h.habit_type }}</p>
+
+            <a href="/done/{{ h.id }}/" class="btn btn-success btn-sm" onclick="stopTimer({{ h.id }})">
+                Done today
+            </a>
+
+            <a href="/delete/{{ h.id }}/" class="btn btn-danger btn-sm mt-2">
+                Delete
+            </a>
+
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    let intervals = {};
+
+function startTimer(habitId) {
+    const key = "habit_timer_" + habitId;
+
+    // не запускаємо повторно
+    if (localStorage.getItem(key + "_running") === "true") {
+        return;
+    }
+
+    localStorage.setItem(key + "_start", Date.now());
+    localStorage.setItem(key + "_running", "true");
+
+    intervals[habitId] = setInterval(() => {
+        updateTimer(habitId);
+    }, 1000);
+
+    updateTimer(habitId);
+}
+
+function stopTimer(habitId) {
+    const key = "habit_timer_" + habitId;
+
+    localStorage.removeItem(key + "_start");
+    localStorage.setItem(key + "_running", "false");
+
+    clearInterval(intervals[habitId]);
+
+    const el = document.getElementById("timer-" + habitId);
+    if (el) el.innerText = "0:00";
+}
+
+function updateTimer(habitId) {
+    const key = "habit_timer_" + habitId;
+
+    let start = localStorage.getItem(key + "_start");
+    if (!start) return;
+
+    let diff = Date.now() - parseInt(start);
+
+    let seconds = Math.floor(diff / 1000);
+    let min = Math.floor(seconds / 60);
+    let sec = seconds % 60;
+
+    let el = document.getElementById("timer-" + habitId);
+    if (el) {
+        el.innerText = `${min}:${sec.toString().padStart(2, "0")}`;
+    }
+}
+
+window.addEventListener("load", function () {
+    document.querySelectorAll("[id^='timer-']").forEach(el => {
+        let habitId = el.id.replace("timer-", "");
+        let key = "habit_timer_" + habitId;
+
+        if (localStorage.getItem(key + "_running") === "true") {
+            intervals[habitId] = setInterval(() => {
+                updateTimer(habitId);
+            }, 1000);
+        }
+
+        updateTimer(habitId);
+    });
+});
+</script>
+
+
+{% endblock %}

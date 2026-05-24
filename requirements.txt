@@ -1,0 +1,6 @@
+Django>=5.0
+celery
+redis
+django-crispy-forms
+crispy-bootstrap5
+django-widget-tweaks

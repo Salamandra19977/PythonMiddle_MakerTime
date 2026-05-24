@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Create Habit</h2>
+
+<form method="post" class="mt-3">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <input type="text" name="name" class="form-control" placeholder="Habit name">
+    </div>
+
+    <div class="mb-3">
+        <select name="habit_type" class="form-control">
+            <option value="workout">Workout</option>
+            <option value="water">Water</option>
+            <option value="running">Running</option>
+            <option value="sleep">Sleep</option>
+            <option value="reading">Reading</option>
+        </select>
+    </div>
+
+    <button class="btn btn-primary">Create</button>
+</form>
+
+{% endblock %}
